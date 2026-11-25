@@ -3,6 +3,7 @@ PHP library for Kraken.io Image Optimizer API
 
 This is the official Kraken.io PHP library, which should help users very quickly integrate our Image Optimization into their PHP projects. [Kraken.io](http://kraken.io/) Image Optimizer.
 
+* [Requirements](#requirements)
 * [Installation](#installation)
 * [Getting Started](#getting-started)
 * [Downloading Images](#downloading-images)
@@ -23,17 +24,27 @@ This is the official Kraken.io PHP library, which should help users very quickly
   * [Rackspace Cloud Files](#rackspace-cloud-files)
   * [Microsoft Azure](#microsoft-azure)
   * [SoftLayer Object Storage](#softlayer-object-storage)
+* [Development](#development)
+
+## Requirements
+
+| Version | PHP              | Status                                        |
+|---------|------------------|-----------------------------------------------|
+| 2.x     | 8.2 – 8.5        | Current, see the `master` branch              |
+| 1.x     | 5.5 – 8.5        | Maintenance, this `1.x` branch (bug fixes only) |
+
+Both versions need the `curl` and `json` extensions. 1.8 is tested on every PHP version from 5.5 to 8.5.
 
 ## Installation
 
 ### Composer
 
-If you're using [Composer](http://getcomposer.org/), you can simply add a dependency on `kraken-io/kraken-php` to your project's `composer.json` file. Here's an example of a dependency on version 1.2:
+If you're using [Composer](http://getcomposer.org/), you can simply add a dependency on `kraken-io/kraken-php` to your project's `composer.json` file:
 
 ```json
 {
     "require": {
-        "kraken-io/kraken-php": "^1.2"
+        "kraken-io/kraken-php": "^1.8"
     }
 }
 ```
@@ -557,6 +568,22 @@ If your container is not CDN-enabled `kraked_url` will point to the optimized im
 ````php
 kraked_url => "http://dl.kraken.io/api/ecdfa5c55d5668b1b5fe9e420554c4ee/header.jpg"
 ````
+
+## Development
+
+The tests need no dependencies and never call api.kraken.io: `tests/run.php` starts a stub of the API with PHP's built-in web server and runs the client against it.
+
+```
+php tests/run.php
+```
+
+Without a local PHP, use Docker:
+
+```
+make test            # PHP 8.4
+make test PHP=5.6    # a specific version
+make test-all        # every version from 5.5 to 8.5
+```
 
 ## LICENSE - MIT
 
