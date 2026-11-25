@@ -15,3 +15,9 @@
 # in crlf form
 *.ps1 text eol=crlf
 *.bat text eol=crlf
+
+# Keep development files out of Composer dist archives
+/.github export-ignore
+/tests export-ignore
+/Makefile export-ignore
+/.editorconfig export-ignore

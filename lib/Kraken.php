@@ -2,6 +2,7 @@
 
 class Kraken {
     protected $auth = array();
+    protected $baseUrl = 'https://api.kraken.io';
     private $timeout;
     private $proxyParams;
 
@@ -18,7 +19,7 @@ class Kraken {
 
     public function url($opts = array()) {
         $data = json_encode(array_merge($this->auth, $opts));
-        $response = self::request($data, 'https://api.kraken.io/v1/url', 'url');
+        $response = self::request($data, $this->baseUrl . '/v1/url', 'url');
 
         return $response;
     }
@@ -51,7 +52,7 @@ class Kraken {
             "data" => json_encode(array_merge($this->auth, $opts))
         ));
 
-        $response = self::request($data, 'https://api.kraken.io/v1/upload', 'upload');
+        $response = self::request($data, $this->baseUrl . '/v1/upload', 'upload');
 
         return $response;
     }
@@ -62,7 +63,7 @@ class Kraken {
             'api_secret' => $this->auth['auth']['api_secret']
         ));
 
-        $response = self::request(json_encode($data), 'https://api.kraken.io/user_status', 'url');
+        $response = self::request(json_encode($data), $this->baseUrl . '/user_status', 'url');
 
         return $response;
     }
@@ -98,16 +99,30 @@ class Kraken {
             }
         }
 
-        $response = json_decode(curl_exec($curl), true);
+        $body = curl_exec($curl);
 
-        if ($response === null) {
-            $response = array (
+        if ($body === false) {
+            $response = array(
                 "success" => false,
                 "error" => 'cURL Error: ' . curl_error($curl)
             );
+        } else {
+            $response = json_decode($body, true);
+
+            if (!is_array($response)) {
+                $response = array(
+                    "success" => false,
+                    "error" => 'Unexpected response from Kraken.io API (HTTP '
+                        . curl_getinfo($curl, CURLINFO_HTTP_CODE) . '): '
+                        . substr(trim($body), 0, 200)
+                );
+            }
         }
 
-        curl_close($curl);
+        // curl_close() is a no-op since PHP 8.0 and deprecated since PHP 8.5.
+        if (PHP_VERSION_ID < 80000) {
+            curl_close($curl);
+        }
 
         return $response;
     }
