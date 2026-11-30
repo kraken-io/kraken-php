@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.8.0 — Unreleased
+## 1.8.0 — 2026-11-30
 
 ### Fixed
 - No more `curl_close()` deprecation notice on PHP 8.5. The call is skipped on PHP 8.0+, where it has no effect.

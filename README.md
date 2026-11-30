@@ -30,7 +30,7 @@ This is the official Kraken.io PHP library, which should help users very quickly
 
 | Version | PHP              | Status                                        |
 |---------|------------------|-----------------------------------------------|
-| 2.x     | 8.2 – 8.5        | Current, see the `master` branch              |
+| 2.x     | 8.2 – 8.5        | Upcoming, being prepared on `master`          |
 | 1.x     | 5.5 – 8.5        | Maintenance, this `1.x` branch (bug fixes only) |
 
 Both versions need the `curl` and `json` extensions. 1.8 is tested on every PHP version from 5.5 to 8.5.
