@@ -2,7 +2,7 @@
 
 class Kraken {
     protected $auth = array();
-    protected $baseUrl = 'https://api.kraken.io';
+    private $baseUrl = 'https://api.kraken.io';
     private $timeout;
     private $proxyParams;
 

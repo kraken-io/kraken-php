@@ -15,17 +15,18 @@ ini_set('display_errors', 'stderr');
 
 require dirname(__DIR__) . '/lib/Kraken.php';
 
-class TestableKraken extends Kraken
+/**
+ * Points a client at another base URL. $baseUrl is private so that it can never
+ * clash with properties of user subclasses, hence the reflection.
+ */
+function baseUrlProperty()
 {
-    public function setBaseUrl($baseUrl)
-    {
-        $this->baseUrl = $baseUrl;
+    $property = new ReflectionProperty('Kraken', 'baseUrl');
+    if (PHP_VERSION_ID < 80100) {
+        $property->setAccessible(true); // implicit since 8.1, deprecated in 8.5
     }
 
-    public function getBaseUrl()
-    {
-        return $this->baseUrl;
-    }
+    return $property;
 }
 
 $failures = array();
@@ -80,8 +81,8 @@ function startStubServer()
 
 function client($baseUrl)
 {
-    $kraken = new TestableKraken('key', 'secret', 5);
-    $kraken->setBaseUrl($baseUrl);
+    $kraken = new Kraken('key', 'secret', 5);
+    baseUrlProperty()->setValue($kraken, $baseUrl);
 
     return $kraken;
 }
@@ -147,8 +148,13 @@ check('connection error reports the cURL error',
     $result);
 
 // Defaults
-$kraken = new TestableKraken('key', 'secret');
-check('default base URL is the production API', $kraken->getBaseUrl() === 'https://api.kraken.io');
+check('default base URL is the production API',
+    baseUrlProperty()->getValue(new Kraken('key', 'secret')) === 'https://api.kraken.io');
+
+// A user subclass declaring its own private $baseUrl must keep working.
+eval('class UserKraken extends Kraken { private $baseUrl = "mine"; public function mine() { return $this->baseUrl; } }');
+$userKraken = new UserKraken('key', 'secret');
+check('user subclasses may declare their own $baseUrl', $userKraken->mine() === 'mine');
 
 proc_terminate($server);
 proc_close($server);
